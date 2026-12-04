@@ -24,6 +24,7 @@ OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 using System;
 using System.Net.Sockets;
 using System.Net;
+using System.IO;
 using System.IO.Ports;
 using System.Reflection;
 using System.Text;
@@ -1251,6 +1252,65 @@ namespace EasyModbus
 		}
 
 
+        // TCP is a byte stream; a single Read need not return a whole Modbus ADU.
+        private byte[] ReceiveTcpRegisterResponse(byte[] request, int registerCount)
+        {
+            const int mbapPrefixLength = 6; // Length counts from the Unit Identifier onward.
+            const int maximumMbapLength = 254;
+            byte[] header = new byte[mbapPrefixLength];
+            ReadModbusTcpBytes(header, 0, header.Length);
+
+            int remaining = (header[4] << 8) | header[5];
+            if (remaining < 3 || remaining > maximumMbapLength)
+                throw new EasyModbus.Exceptions.ModbusException("Invalid Modbus TCP register response length");
+
+            byte[] frame = new byte[mbapPrefixLength + remaining];
+            Array.Copy(header, frame, header.Length);
+            ReadModbusTcpBytes(frame, mbapPrefixLength, remaining);
+
+            if (frame[0] != request[0] || frame[1] != request[1] ||
+                frame[2] != 0 || frame[3] != 0 || frame[6] != request[6])
+                throw new EasyModbus.Exceptions.ModbusException("Modbus TCP response header does not match the request");
+
+            if (frame[7] == (request[7] | 0x80))
+            {
+                if (remaining != 3)
+                    throw new EasyModbus.Exceptions.ModbusException("Invalid Modbus TCP exception response length");
+                // Leave the standard exceptions to the existing per-function mappings.
+                if (frame[8] < 1 || frame[8] > 4)
+                    throw new EasyModbus.Exceptions.ModbusException("Modbus TCP exception code: " + frame[8]);
+            }
+            else
+            {
+                int expectedDataLength = registerCount * 2;
+                if (frame[7] != request[7] || frame[8] != expectedDataLength ||
+                    remaining != 3 + expectedDataLength)
+                    throw new EasyModbus.Exceptions.ModbusException("Modbus TCP register response does not match the request");
+            }
+
+            var handler = ReceiveDataChanged;
+            if (handler != null)
+            {
+                // Preserve the wire bytes: the downstream decoder swaps bytes in-place.
+                receiveData = (byte[])frame.Clone();
+                if (debug) StoreLogData.Instance.Store("Receive ModbusTCP-Data: " + BitConverter.ToString(receiveData), System.DateTime.Now);
+                handler(this);
+            }
+            return frame;
+        }
+
+        private void ReadModbusTcpBytes(byte[] buffer, int offset, int count)
+        {
+            while (count > 0)
+            {
+                int bytesRead = stream.Read(buffer, offset, count);
+                if (bytesRead == 0)
+                    throw new EndOfStreamException("Connection closed while reading a Modbus TCP response");
+                offset += bytesRead;
+                count -= bytesRead;
+            }
+        }
+
         /// <summary>
         /// Read Holding Registers from Master device (FC3).
         /// </summary>
@@ -1368,15 +1428,7 @@ namespace EasyModbus
             			SendDataChanged(this);
                        
                     }
-                    data = new Byte[256];
-                    int NumberOfBytes = stream.Read(data, 0, data.Length);
-                    if (ReceiveDataChanged != null)
-            		{
-            			receiveData = new byte[NumberOfBytes];
-            			Array.Copy(data, 0, receiveData, 0, NumberOfBytes);
-                        if (debug) StoreLogData.Instance.Store("Receive ModbusTCP-Data: " + BitConverter.ToString(receiveData), System.DateTime.Now);
-                        ReceiveDataChanged(this);
-            		}
+                    data = ReceiveTcpRegisterResponse(data, quantity);
                 }
 			}
             if (data[7] == 0x83 & data[8] == 0x01)
@@ -1570,15 +1622,7 @@ namespace EasyModbus
             			Array.Copy(data, 0, sendData, 0, data.Length-2);
             			SendDataChanged(this);
             		}
-                    data = new Byte[2100];
-                    int NumberOfBytes = stream.Read(data, 0, data.Length);
-                    if (ReceiveDataChanged != null)
-            		{
-            			receiveData = new byte[NumberOfBytes];
-            			Array.Copy(data, 0, receiveData, 0, NumberOfBytes);
-                        if (debug) StoreLogData.Instance.Store("Receive ModbusTCP-Data: " + BitConverter.ToString(receiveData), System.DateTime.Now);
-                        ReceiveDataChanged(this);
-            		}
+                    data = ReceiveTcpRegisterResponse(data, quantity);
 
                 }
 			}
