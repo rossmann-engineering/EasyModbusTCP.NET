@@ -1,20 +1,25 @@
-# EasyModbusTCP.NET
+# EasyModbusTCP.NET - <a href="EasyModbusTCP.NET">www.EasyModbusTCP.NET</a>
 
-EasyModbusTCP.NET is a .NET client/server library for Modbus TCP, Modbus UDP, and Modbus RTU.
+Modbus TCP, Modbus UDP and Modbus RTU client/server library for .NET<br>
+Industry approved!!<br>
+Fast and secure access from PC or Embedded Systems to many PLC-Systems and other components for industry automation. <br>
+Only a few lines of codes are needed to read or write data from or to a PLC. 
 
-## Install
+<h2><a href="http://www.easymodbustcp.net">Implementation Guide and Codesamples: www.easymodbustcp.net</a></h2>
 
-For .NET Framework projects, install [EasyModbusTCP from NuGet](https://www.nuget.org/packages/EasyModbusTCP/) using the Visual Studio Package Manager Console:
+Additional Software tools e.g. Modbus Server Simulator, makes software development fast and easy. 
 
-```powershell
-Install-Package EasyModbusTCP
-```
+Download Library (*.DLL) from NuGet or from: <a href="https://sourceforge.net/projects/easymodbustcp/files/latest/download" rel="nofollow"><img alt="Download EasyModbusTCP/UDP/RTU .NET" src="https://a.fsdn.com/con/app/sf-download-button"></a>
 
-The NuGet package targets .NET Framework 4.0. For the .NET 5 and .NET 6 source projects, see [EasyModbus_NET5](EasyModbus_NET5/) and [EasyModbus_Net60](EasyModbus_Net60/). Legacy DLL downloads are also available on [SourceForge](https://sourceforge.net/projects/easymodbustcp/files/).
 
-## Quick start: read holding registers over TCP
 
-Start a Modbus TCP test server on your own machine at `127.0.0.1:502`, or change the address and port to match your test setup. The example only reads values.
+## .NET examples
+
+These C# examples use zero-based Modbus addresses: an offset of `0` means the first item in the requested data area. Both examples read by default. Pass `--write-test-values` only with a simulator or an isolated test device and addresses reserved for testing.
+
+### Modbus TCP client
+
+Run a Modbus TCP simulator on `127.0.0.1:502`. This example reads coils and holding registers and can optionally write two coils.
 
 ```csharp
 using System;
@@ -22,14 +27,19 @@ using EasyModbus;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         var client = new ModbusClient("127.0.0.1", 502);
         client.Connect();
         try
         {
-            int[] values = client.ReadHoldingRegisters(0, 2);
-            Console.WriteLine("{0}, {1}", values[0], values[1]);
+            if (Array.IndexOf(args, "--write-test-values") >= 0)
+                client.WriteMultipleCoils(4, new[] { true, false });
+
+            bool[] coils = client.ReadCoils(4, 2);
+            int[] registers = client.ReadHoldingRegisters(0, 2);
+            Console.WriteLine("Coils: {0}, {1}", coils[0], coils[1]);
+            Console.WriteLine("Holding registers: {0}, {1}", registers[0], registers[1]);
         }
         finally
         {
@@ -39,51 +49,90 @@ class Program
 }
 ```
 
-- **Register addresses:** EasyModbus takes a zero-based offset. If your device labels its first holding register `40001`, pass `0`, not `40001`. Check the device's register map for its addressing convention.
-- **Unit ID:** Set `client.UnitIdentifier` to match the device, especially when connecting through a TCP-to-RTU gateway.
-- **UDP or serial:** For UDP, set `client.UDPFlag = true` before connecting. For RTU, use the serial-port constructor (for example, `new ModbusClient("COM3")`) and match the device's baud rate, parity, stop bits, and unit ID.
+[Original TCP example (archived)](https://web.archive.org/web/20170608230902/http://easymodbustcp.net/client-simple-read-and-write-operations)
 
-## Examples and reference
+### Modbus RTU client
 
-- [Console example](ConsoleAppStd/Program.cs), [Windows Forms client example](EasyModbusClientExample/), and [server simulator](EasyModbusServerSimulator/).
-- [Client methods](https://sourceforge.net/p/easymodbustcp/wiki/Methods%20ModbusClient/) and [client properties](https://sourceforge.net/p/easymodbustcp/wiki/Properties%20ModbusClient/) in the original project wiki.
-- [Project wiki index](https://sourceforge.net/p/easymodbustcp/wiki/Home/) for server methods, properties, and events. This historical reference covers multiple releases and languages; check the source for your .NET version.
-- Wayback Machine: [original site (June 2017)](https://web.archive.org/web/20170620222542/http://easymodbustcp.net/) and [original C# TCP example](https://web.archive.org/web/20170608230902/http://easymodbustcp.net/client-simple-read-and-write-operations). These are historical snapshots; the original sample also writes coils, so use it only with a test device.
+Connect an isolated RTU test device over serial. Set the port name, unit ID, baud rate, parity, and stop bits to match the test setup. This example reads inputs, coils, and registers and can optionally write one coil and one holding register.
 
-## Supported function codes
+```csharp
+using System;
+using System.IO.Ports;
+using EasyModbus;
 
-- FC 1: Read Coils
-- FC 2: Read Discrete Inputs
-- FC 3: Read Holding Registers
-- FC 4: Read Input Registers
-- FC 5: Write Single Coil
-- FC 6: Write Single Register
-- FC 15: Write Multiple Coils
-- FC 16: Write Multiple Registers
-- FC 23: Read/Write Multiple Registers
+class Program
+{
+    static void Main(string[] args)
+    {
+        var client = new ModbusClient("COM1")
+        {
+            UnitIdentifier = 1,
+            Baudrate = 9600,
+            Parity = Parity.Even,
+            StopBits = StopBits.One
+        };
 
-## License
+        client.Connect();
+        try
+        {
+            bool input = client.ReadDiscreteInputs(0, 1)[0];
+            int inputRegister = client.ReadInputRegisters(9, 1)[0];
+            Console.WriteLine("Discrete input: {0}; input register: {1}", input, inputRegister);
 
-The license below applies to this repository. Historical website notices may refer to other versions or products.
+            if (Array.IndexOf(args, "--write-test-values") >= 0)
+            {
+                client.WriteSingleCoil(4, true);
+                client.WriteSingleRegister(19, 4711);
+            }
+
+            bool coil = client.ReadCoils(4, 1)[0];
+            int holdingRegister = client.ReadHoldingRegisters(19, 1)[0];
+            Console.WriteLine("Coil: {0}; holding register: {1}", coil, holdingRegister);
+        }
+        finally
+        {
+            client.Disconnect();
+        }
+    }
+}
+```
+
+[Original RTU example (archived)](https://web.archive.org/web/20170607002643/http://easymodbustcp.net/net-modbus-rtu-master-simple-read-and-write-operations) · [Client methods (archived)](https://web.archive.org/web/20170606235913/http://easymodbustcp.net/modbusclient-methods) · [Client properties (archived)](https://web.archive.org/web/20170507235416/http://easymodbustcp.net/modbusclient-properties)
+
+Supported Function Codes:
+
+- Read Coils (FC1)
+- Read Discrete Inputs (FC2)
+- Read Holding Registers (FC3)
+- Read Input Registers (FC4)
+- Write Single Coil (FC5)
+- Write Single Register (FC6)
+- Write Multiple Coils (FC15)
+- Write Multiple Registers (FC16)
+- Read/Write Multiple Registers (FC23)
+
+
+Modbus TCP, Modbus UDP and Modbus RTU client/server library
+
 
 Copyright (c) 2018-2020 Rossmann-Engineering
-Permission is hereby granted, free of charge,
+Permission is hereby granted, free of charge, 
 to any person obtaining a copy of this software
 and associated documentation files (the "Software"),
-to deal in the Software without restriction,
-including without limitation the rights to use,
-copy, modify, merge, publish, distribute, sublicense,
-and/or sell copies of the Software, and to permit
-persons to whom the Software is furnished to do so,
+to deal in the Software without restriction, 
+including without limitation the rights to use, 
+copy, modify, merge, publish, distribute, sublicense, 
+and/or sell copies of the Software, and to permit 
+persons to whom the Software is furnished to do so, 
 subject to the following conditions:
 
-The above copyright notice and this permission
+The above copyright notice and this permission 
 notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
 EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
-DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
-ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, 
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, 
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE 
 OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
