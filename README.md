@@ -13,6 +13,19 @@ Download Library (*.DLL) from NuGet or from: <a href="https://sourceforge.net/pr
 
 
 
+## Table of contents
+
+- [.NET examples](#net-examples)
+  - [Modbus TCP client](#modbus-tcp-client)
+  - [Modbus RTU client](#modbus-rtu-client)
+- [Library documentation (.NET)](#library-documentation-net)
+  - [ModbusClient: connection and configuration](#modbusclient-connection-and-configuration)
+  - [ModbusClient: read and write methods](#modbusclient-read-and-write-methods)
+  - [ModbusClient: register conversions](#modbusclient-register-conversions)
+  - [ModbusServer: startup, data, and events](#modbusserver-startup-data-and-events)
+- [Supported Function Codes](#supported-function-codes)
+- [License](#license)
+
 ## .NET examples
 
 These C# examples use zero-based Modbus addresses: an offset of `0` means the first item in the requested data area. Both examples read by default. Pass `--write-test-values` only with a simulator or an isolated test device and addresses reserved for testing.
@@ -178,7 +191,7 @@ The first index reported by a write event follows the server's one-based indexin
 
 Original references: [client methods](https://web.archive.org/web/20170606235913/http://easymodbustcp.net/modbusclient-methods), [client properties](https://web.archive.org/web/20170507235416/http://easymodbustcp.net/modbusclient-properties), [server methods](https://sourceforge.net/p/easymodbustcp/wiki/Methods%20ModbusServer/), [server properties](https://sourceforge.net/p/easymodbustcp/wiki/Properties%20ModbusServer/), and [server events](https://sourceforge.net/p/easymodbustcp/wiki/Events%20ModbusServer/).
 
-Supported Function Codes:
+## Supported Function Codes:
 
 - Read Coils (FC1)
 - Read Discrete Inputs (FC2)
@@ -193,6 +206,8 @@ Supported Function Codes:
 
 Modbus TCP, Modbus UDP and Modbus RTU client/server library
 
+
+## License
 
 Copyright (c) 2018-2020 Rossmann-Engineering
 Permission is hereby granted, free of charge, 
