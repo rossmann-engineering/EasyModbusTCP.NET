@@ -7,7 +7,7 @@ Only a few lines of codes are needed to read or write data from or to a PLC.
 
 Additional Software tools e.g. Modbus Server Simulator, makes software development fast and easy. 
 
-Download Library (*.DLL) from NuGet or from: <a href="https://sourceforge.net/projects/easymodbustcp/files/latest/download" rel="nofollow"><img alt="Download EasyModbusTCP/UDP/RTU .NET" src="https://a.fsdn.com/con/app/sf-download-button"></a>
+Download the library from [NuGet](https://www.nuget.org/packages/EasyModbusTCP/).
 
 
 
@@ -182,8 +182,6 @@ For text, use `ConvertStringToRegisters(string stringToConvert)` and `ConvertReg
 | `LogDataChanged` | None | The server updates its protocol log. |
 
 The first index reported by a write event follows the server's one-based indexing. Assigning values directly through the data-store indexers does not raise those write events.
-
-Original references: [client methods](https://sourceforge.net/p/easymodbustcp/wiki/Methods%20ModbusClient/), [client properties](https://sourceforge.net/p/easymodbustcp/wiki/Properties%20ModbusClient/), [server methods](https://sourceforge.net/p/easymodbustcp/wiki/Methods%20ModbusServer/), [server properties](https://sourceforge.net/p/easymodbustcp/wiki/Properties%20ModbusServer/), and [server events](https://sourceforge.net/p/easymodbustcp/wiki/Events%20ModbusServer/).
 
 ## Supported Function Codes:
 
