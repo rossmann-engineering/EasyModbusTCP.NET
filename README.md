@@ -1,11 +1,9 @@
-# EasyModbusTCP.NET - <a href="EasyModbusTCP.NET">www.EasyModbusTCP.NET</a>
+# EasyModbusTCP.NET
 
 Modbus TCP, Modbus UDP and Modbus RTU client/server library for .NET<br>
 Industry approved!!<br>
 Fast and secure access from PC or Embedded Systems to many PLC-Systems and other components for industry automation. <br>
 Only a few lines of codes are needed to read or write data from or to a PLC. 
-
-<h2><a href="http://www.easymodbustcp.net">Implementation Guide and Codesamples: www.easymodbustcp.net</a></h2>
 
 Additional Software tools e.g. Modbus Server Simulator, makes software development fast and easy. 
 
@@ -62,8 +60,6 @@ class Program
 }
 ```
 
-[Original TCP example (archived)](https://web.archive.org/web/20170608230902/http://easymodbustcp.net/client-simple-read-and-write-operations)
-
 ### Modbus RTU client
 
 Connect an isolated RTU test device over serial. Set the port name, unit ID, baud rate, parity, and stop bits to match the test setup. This example reads inputs, coils, and registers and can optionally write one coil and one holding register.
@@ -109,8 +105,6 @@ class Program
     }
 }
 ```
-
-[Original RTU example (archived)](https://web.archive.org/web/20170607002643/http://easymodbustcp.net/net-modbus-rtu-master-simple-read-and-write-operations) · [Client methods (archived)](https://web.archive.org/web/20170606235913/http://easymodbustcp.net/modbusclient-methods) · [Client properties (archived)](https://web.archive.org/web/20170507235416/http://easymodbustcp.net/modbusclient-properties)
 
 ## Library documentation (.NET)
 
@@ -189,7 +183,7 @@ For text, use `ConvertStringToRegisters(string stringToConvert)` and `ConvertReg
 
 The first index reported by a write event follows the server's one-based indexing. Assigning values directly through the data-store indexers does not raise those write events.
 
-Original references: [client methods](https://web.archive.org/web/20170606235913/http://easymodbustcp.net/modbusclient-methods), [client properties](https://web.archive.org/web/20170507235416/http://easymodbustcp.net/modbusclient-properties), [server methods](https://sourceforge.net/p/easymodbustcp/wiki/Methods%20ModbusServer/), [server properties](https://sourceforge.net/p/easymodbustcp/wiki/Properties%20ModbusServer/), and [server events](https://sourceforge.net/p/easymodbustcp/wiki/Events%20ModbusServer/).
+Original references: [client methods](https://sourceforge.net/p/easymodbustcp/wiki/Methods%20ModbusClient/), [client properties](https://sourceforge.net/p/easymodbustcp/wiki/Properties%20ModbusClient/), [server methods](https://sourceforge.net/p/easymodbustcp/wiki/Methods%20ModbusServer/), [server properties](https://sourceforge.net/p/easymodbustcp/wiki/Properties%20ModbusServer/), and [server events](https://sourceforge.net/p/easymodbustcp/wiki/Events%20ModbusServer/).
 
 ## Supported Function Codes:
 
